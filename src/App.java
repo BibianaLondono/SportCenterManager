@@ -17,11 +17,14 @@ public class App {
         /* Creamos el objeto que gestiona el polideportivo. */
         Polideportivo polideportivo = new Polideportivo();
 
+        /* Cargamos los socios y las reservas de prueba. */
+        cargarDatosIniciales(polideportivo);
+
         /* Creamos el Scanner para leer los datos del usuario. */
         Scanner sc = new Scanner(System.in);
 
         /* Variable donde guardaremos la opcion elegida. */
-        int opcion = -1;
+        int opcion;
 
         /* El menu se repite hasta que el usuario elige salir. */
         do {
@@ -39,7 +42,7 @@ public class App {
             y controla si el usuario escribe algo incorrecto. */
             opcion = leerEntero(sc);
 
-            /* Segun la opcion elegida, mostramos un mensaje. */
+            /* Segun la opcion elegida, entramos en el menu correspondiente. */
             switch (opcion) {
 
                 case 1:
@@ -53,11 +56,13 @@ public class App {
                     break;
 
                 case 3:
-                    System.out.println("Has elegido Gestion de reservas");
+                    /* Abrimos el menu de gestion de reservas. */
+                    menuReservas(sc, polideportivo);
                     break;
 
                 case 4:
-                    System.out.println("Has elegido Estadisticas");
+                    /* Entramos en el menu de estadisticas. */
+                    menuEstadisticas(sc, polideportivo);
                     break;
 
                 case 0:
@@ -125,7 +130,7 @@ public class App {
     public static void menuSocios(Scanner sc, Polideportivo polideportivo) {
 
         /* Variable para guardar la opcion elegida. */
-        int opcion = -1;
+        int opcion;
 
         /* Repetimos el menu hasta elegir volver. */
         do {
@@ -334,7 +339,7 @@ public class App {
     public static void menuPistas(Scanner sc, Polideportivo polideportivo) {
 
         /* Variable para guardar la opcion elegida. */
-        int opcion = -1;
+        int opcion;
 
         /* Repetimos el menu hasta elegir volver. */
         do {
@@ -407,7 +412,7 @@ public class App {
             operativa = false;
 
         } else {
-
+            /* Si la opcion no es valida, salimos sin cambiar la pista. */
             System.out.println("Error: Opcion no valida");
             return;
         }
@@ -423,6 +428,363 @@ public class App {
         } else {
 
             System.out.println("Error: No se ha encontrado la pista");
+        }
+
+    }
+
+    /**
+     * Muestra el menu de gestion de reservas.
+     *
+     * @param sc Scanner utilizado para leer.
+     * @param polideportivo Objeto que gestiona las reservas.
+     */
+    public static void menuReservas(Scanner sc, Polideportivo polideportivo) {
+
+        /* Variable para guardar la opcion elegida. */
+        int opcion;
+
+        /* Repetimos el menu hasta que el usuario elija volver. */
+        do {
+
+            System.out.println("\n===== GESTION DE RESERVAS =====");
+            System.out.println("1. Mostrar cuadrante de reservas");
+            System.out.println("2. Consultar disponibilidad");
+            System.out.println("3. Crear reserva");
+            System.out.println("4. Cancelar reserva");
+            System.out.println("5. Mostrar reservas de un socio");
+            System.out.println("0. Volver al menu principal");
+
+            System.out.print("Elige una opcion: ");
+            opcion = leerEntero(sc);
+
+            switch (opcion) {
+
+                case 1:
+                    /* Mostramos el cuadrante de todas las pistas. */
+                    polideportivo.mostrarCuadrante();
+                    break;
+
+                case 2:
+                    /* Consultamos si una pista esta libre. */
+                    consultarDisponibilidad(sc, polideportivo);
+                    break;
+
+                case 3:
+                    /* Creamos una nueva reserva. */
+                    hacerReserva(sc, polideportivo);
+                    break;
+
+                case 4:
+                    /* Cancelamos una reserva. */
+                    cancelarReserva(sc, polideportivo);
+                    break;
+
+                case 5:
+                    /* Mostramos las reservas de un socio. */
+                    consultarReservasSocio(sc, polideportivo);
+                    break;
+
+                case 0:
+                    System.out.println("Volviendo al menu principal...");
+                    break;
+
+                default:
+                    System.out.println("Error: Opcion no valida");
+                    break;
+            }
+
+        } while (opcion != 0);
+    }
+
+    /**
+     * Consulta si una pista tiene una reserva en una franja.
+     *
+     * @param sc Scanner utilizado para leer.
+     * @param polideportivo Objeto que gestiona las reservas.
+     */
+    public static void consultarDisponibilidad(
+            Scanner sc, Polideportivo polideportivo) {
+
+        System.out.println("\n===== CONSULTAR DISPONIBILIDAD =====");
+
+        /* Pedimos el codigo de la pista. */
+        System.out.print("Introduce el codigo de la pista: ");
+        String codigo = sc.nextLine();
+
+        /* Pedimos la hora de inicio, entre las 9 y las 20. */
+        System.out.print("Introduce la hora (9 a 20): ");
+        int hora = leerEntero(sc);
+
+        /* Comprobamos que la hora sea valida. */
+        if (hora < 9 || hora > 20) {
+            System.out.println("Error: Hora no valida");
+            return;
+        }
+
+        /* Comprobamos que la pista exista. */
+        Pista pista = polideportivo.buscarPistaPorCodigo(codigo);
+
+        if (pista == null) {
+            System.out.println("Error: La pista no existe");
+            return;
+        }
+
+        /* Convertimos la hora en una posicion del array. */
+        int franja = hora - 9;
+
+        /* Si devuelve null, no hay reserva en esa posicion. */
+        Reserva reserva = polideportivo.consultarReserva(codigo, franja);
+
+        if (reserva == null) {
+            System.out.println("La pista esta libre a las " + hora + ":00");
+        } else {
+            System.out.println("La pista ya esta reservada a las " + hora + ":00");
+        }
+    }
+
+    /**
+     * Permite crear una reserva desde el menu.
+     *
+     * @param sc Scanner utilizado para leer.
+     * @param polideportivo Objeto que gestiona las reservas.
+     */
+    public static void hacerReserva(
+            Scanner sc, Polideportivo polideportivo) {
+
+        System.out.println("\n===== CREAR RESERVA =====");
+
+        /* Pedimos los datos necesarios para reservar. */
+        System.out.print("Introduce el DNI del socio: ");
+        String dni = sc.nextLine();
+
+        System.out.print("Introduce el codigo de la pista: ");
+        String codigo = sc.nextLine();
+
+        System.out.print("Introduce la hora (9 a 20): ");
+        int hora = leerEntero(sc);
+
+        /* Comprobamos que la hora este dentro del horario. */
+        if (hora < 9 || hora > 20) {
+            System.out.println("Error: Hora no valida");
+            return;
+        }
+
+        /* Convertimos la hora en la franja correspondiente. */
+        int franja = hora - 9;
+
+        try {
+
+            /* Polideportivo comprueba todas las condiciones. */
+            Reserva reserva = polideportivo.crearReserva(dni, codigo, franja);
+
+            /* Mostramos los datos de la reserva creada. */
+            System.out.println("Reserva creada correctamente");
+            System.out.println("ID de reserva: " + reserva.getId());
+
+            System.out.printf("Precio: %.2f euros%n", reserva.getPrecio());
+
+        } catch (ReservaException e) {
+
+            /* Mostramos el motivo por el que no se pudo reservar. */
+            System.out.println(e.getMessage());
+        }
+    }
+
+    /**
+     * Permite cancelar una reserva indicando la pista y la hora.
+     *
+     * @param sc Scanner utilizado para leer.
+     * @param polideportivo Objeto que gestiona las reservas.
+     */
+    public static void cancelarReserva(Scanner sc, Polideportivo polideportivo) {
+
+        System.out.println("\n===== CANCELAR RESERVA =====");
+
+        /* Pedimos el codigo de la pista. */
+        System.out.print("Introduce el codigo de la pista: ");
+        String codigo = sc.nextLine();
+
+        /* Pedimos la hora de la reserva. */
+        System.out.print("Introduce la hora (9 a 20): ");
+        int hora = leerEntero(sc);
+
+        /* Comprobamos que la hora sea valida. */
+        if (hora < 9 || hora > 20) {
+            System.out.println("Error: Hora no valida");
+            return;
+        }
+
+        /* Convertimos la hora en una posicion de la matriz. */
+        int franja = hora - 9;
+
+        try {
+
+            /* Intentamos cancelar la reserva. */
+            boolean cancelada = polideportivo.cancelarReserva(codigo, franja);
+
+            if (cancelada) {
+
+                System.out.println("Reserva cancelada correctamente");
+
+            } else {
+
+                System.out.println("No se ha encontrado ninguna reserva para cancelar");
+            }
+
+        } catch (ReservaException e) {
+
+            /* Mostramos el error sin cerrar el programa. */
+            System.out.println(e.getMessage());
+        }
+    }
+
+    /**
+     * Muestra todas las reservas de un socio buscando su DNI.
+     *
+     * @param sc Scanner utilizado para leer.
+     * @param polideportivo Objeto que gestiona las reservas.
+     */
+    public static void consultarReservasSocio(
+            Scanner sc, Polideportivo polideportivo) {
+
+        System.out.println("\n===== RESERVAS DE UN SOCIO =====");
+
+        /* Pedimos el DNI del socio. */
+        System.out.print("Introduce el DNI del socio: ");
+        String dni = sc.nextLine();
+
+        /* Comprobamos primero que el socio exista. */
+        Socio socio = polideportivo.buscarSocioPorDni(dni);
+
+        if (socio == null) {
+            System.out.println("Error: No se ha encontrado el socio");
+            return;
+        }
+
+        /* Mostramos las reservas utilizando el metodo
+        que ya tenemos programado en Polideportivo. */
+        polideportivo.mostrarReservasSocio(dni);
+    }
+
+    /**
+     * Muestra el menu de estadisticas del polideportivo.
+     *
+     * @param sc Scanner utilizado para leer las opciones.
+     * @param polideportivo Objeto que gestiona el polideportivo.
+     */
+    public static void menuEstadisticas(Scanner sc, Polideportivo polideportivo) {
+
+        int opcion;
+
+        do {
+
+            /* Mostramos las opciones del menu. */
+            System.out.println("\n===== ESTADISTICAS =====");
+            System.out.println("1. Porcentaje de ocupacion");
+            System.out.println("2. Recaudacion total");
+            System.out.println("3. Franja con mas reservas");
+            System.out.println("4. Socio con mas reservas");
+            System.out.println("0. Volver al menu principal");
+
+            System.out.print("Elige una opcion: ");
+            opcion = leerEntero(sc);
+
+            switch (opcion) {
+
+                case 1:
+                    /* Calculamos el porcentaje de ocupacion. */
+                    double ocupacion = polideportivo.calcularOcupacion();
+
+                    System.out.printf("Porcentaje de ocupacion: %.2f%%%n", ocupacion);
+                    break;
+
+                case 2:
+                    /* Calculamos el dinero recaudado. */
+                    double recaudacion = polideportivo.calcularRecaudacion();
+
+                    System.out.printf("Recaudacion total: %.2f euros%n", recaudacion);
+                    break;
+
+                case 3:
+                    /* Buscamos la hora que tiene mas reservas. */
+                    int franja = polideportivo.calcularFranjaMasOcupada();
+
+                    if (franja == -1) {
+                        System.out.println("Todavia no hay reservas");
+                    } else {
+                        int hora = 9 + franja;
+                        System.out.printf("Franja con mas reservas: %02d:00%n", hora);
+                    }
+                    break;
+
+                case 4:
+                    /* Buscamos al socio con mas reservas. */
+                    Socio socio = polideportivo.buscarSocioConMasReservas();
+
+                    if (socio == null) {
+                        System.out.println("Todavia no hay reservas");
+                    } else {
+                        System.out.println("Socio con mas reservas: " + socio.getNombre());
+                    }
+                    break;
+
+                case 0:
+                    System.out.println("Volviendo al menu principal...");
+                    break;
+
+                default:
+                    System.out.println("Error: Opcion no valida");
+            }
+
+        } while (opcion != 0);
+    }
+
+    /**
+     * Carga seis socios y cuatro reservas de prueba al iniciar el programa.
+     *
+     * @param polideportivo Objeto donde guardamos los datos.
+     */
+    public static void cargarDatosIniciales(Polideportivo polideportivo) {
+
+        try {
+
+            /* Creamos los seis socios con datos de prueba. */
+            Socio socio1 = new Socio("12345678Z", "Bibiana", "Agudelo", "600000001", 25, true);
+            Socio socio2 = new Socio("00000000T", "Marcos", "Pedroza", "600000002", 30, true);
+            Socio socio3 = new Socio("11111111H", "Sebastian", "Sanz", "600000003", 17, true);
+            Socio socio4 = new Socio("22222222J", "Maria", "Pelaez", "600000004", 67, true);
+            Socio socio5 = new Socio("33333333P", "Emanuel", "Rodriguez", "600000005", 22, true);
+            Socio socio6 = new Socio("44444444A", "Aaron", "Londoño", "600000006", 14, true);
+
+            /* Guardamos los socios en el polideportivo. */
+            polideportivo.altaSocio(socio1);
+            polideportivo.altaSocio(socio2);
+            polideportivo.altaSocio(socio3);
+            polideportivo.altaSocio(socio4);
+            polideportivo.altaSocio(socio5);
+            polideportivo.altaSocio(socio6);
+
+            /* Creamos cuatro reservas de prueba. */
+            // La franja 0 corresponde a las 09:00.
+            // La franja 5 corresponde a las 14:00.
+            // La franja 10 corresponde a las 19:00.
+            // La franja 11 corresponde a las 20:00.
+            polideportivo.crearReserva("12345678Z", "PAD-1", 0);
+            polideportivo.crearReserva("00000000T", "PAD-2", 10);
+            polideportivo.crearReserva("11111111H", "TEN-1", 5);
+            polideportivo.crearReserva("22222222J", "TEN-2", 11);
+
+            System.out.println("Datos iniciales cargados correctamente");
+
+        } catch (IllegalArgumentException e) {
+
+            /* Mostramos el error si algun dato de socio es incorrecto. */
+            System.out.println("Error al cargar los socios: " + e.getMessage());
+
+        } catch (ReservaException e) {
+
+            /* Mostramos el error si alguna reserva no se puede crear. */
+            System.out.println("Error al cargar las reservas: " + e.getMessage());
         }
     }
 

@@ -207,7 +207,8 @@ public class Polideportivo {
                     socio.getApellidos(),
                     socio.getTelefono(),
                     socio.getEdad(),
-                    socio.isActivo() ? "Si" : "No");//Se usa una ternaria para mostrar "Si" o "No" según el estado activo del socio.
+                    /*Se usa una ternaria para mostrar "Si" o "No" según el estado activo del socio.*/
+                    socio.isActivo() ? "Si" : "No");
         }
     }
 
@@ -338,30 +339,60 @@ public class Polideportivo {
     }
 
     /**
-     * Cambia el estado operativo de una pista.
+     * Cambia el estado de una pista y avisa si tiene reservas cuando se pone
+     * fuera de servicio.
      *
-     * @param codigo Código de la pista que queremos modificar.
+     * @param codigo Codigo de la pista.
      * @param operativa Nuevo estado de la pista.
-     * @return true si la pista existe o false si no existe.
+     * @return true si se encuentra la pista, false si no existe.
      */
     public boolean cambiarEstadoPista(String codigo, boolean operativa) {
 
-        /* Se busca la pista utilizando el método
-        buscarPistaPorCodigo() que ya hemos creado. */
+        /* Buscamos la pista utilizando el metodo que ya tenemos. */
         Pista pista = buscarPistaPorCodigo(codigo);
 
-        /* Si no existe ninguna pista con ese codigo,
-        devolvemos false porque no podemos modificarla. */
+        /* Si la pista no existe, no podemos cambiar su estado. */
         if (pista == null) {
             return false;
         }
 
-        /* Si encontramos la pista, cambiamos su estado
-        utilizando el setter de la clase Pista. */
+        /* Si vamos a poner la pista no operativa,
+        comprobamos si tiene reservas existentes. */
+        if (operativa == false) {
+
+            int cantidadReservas = 0;
+
+            /* Recorremos las pistas para encontrar su posicion. */
+            for (int i = 0; i < pistas.length; i++) {
+
+                if (pistas[i] == pista) {
+
+                    /* Recorremos las franjas de esa pista. */
+                    for (int j = 0; j < NUM_FRANJAS; j++) {
+
+                        if (cuadrante[i][j] != null) {
+                            cantidadReservas++;
+                        }
+                    }
+                }
+            }
+
+            /* Mostramos el aviso en singular o plural. */
+            if (cantidadReservas == 1) {
+
+                System.out.println("Aviso: La pista tiene 1 reserva existente");
+
+            } else if (cantidadReservas > 1) {
+
+                System.out.println("Aviso: La pista tiene "
+                        + cantidadReservas + " reservas existentes");
+            }
+        }
+
+        /* Cambiamos el estado de la pista. */
         pista.setOperativa(operativa);
 
-        /* Devolvemos true porque hemos encontrado la pista
-        y hemos realizado el cambio. */
+        /* Devolvemos true porque la pista existe. */
         return true;
     }
 
