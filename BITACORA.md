@@ -212,6 +212,11 @@
 - He comprobado los resultados de las estadísticas con las reservas iniciales.
 - He creado el archivo README.md para explicar brevemente el proyecto y cómo ejecutarlo.
 - He actualizado la bitácora para dejar anotadas las tareas, dificultades y soluciones.
+- He creado el archivo .gitignore para evitar que se suban los archivos .class a GitHub.
+- He guardado y subido los últimos cambios del proyecto utilizando GitHub Desktop.
+- He realizado una última prueba del programa y he comprobado que aparecen correctamente los seis socios, las cinco pistas y las cuatro reservas iniciales.
+- He comprobado que las estadísticas muestran los resultados esperados.
+- He comprobado que el programa se cierra correctamente al seleccionar la opción 0.
 
 ## Dificultades:
 - En una parte del código utilicé un nombre incorrecto para la matriz de reservas.
